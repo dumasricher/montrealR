@@ -16,11 +16,7 @@ categories), by its short name, e.g. \code{"transport"} or \code{"sante"}.}
 
 \item{organisation}{Only Datasets published by this Organisation, by its
 short name, e.g. \code{"ville-de-montreal"}, \code{"bixi"} or
-\code{"societe-de-transport-de-montreal"}.
-
-An unknown \code{theme} or \code{organisation} is an error that lists the valid
-short names. Several arguments are combined: Datasets must match them
-all.}
+\code{"societe-de-transport-de-montreal"}.}
 }
 \value{
 A tibble with one row per Dataset and the columns:
@@ -49,6 +45,10 @@ keywords (\code{"arbres"}, not \code{"trees"}). Accents are optional: \code{"vel
 finds the same Datasets as \code{"vélo"}.
 
 Results always reflect the Portal right now: searches aren't cached.
+
+An unknown \code{theme} or \code{organisation} is an error that lists the valid
+short names. Several arguments are combined: Datasets must match them
+all.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

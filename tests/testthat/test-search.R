@@ -21,9 +21,7 @@ test_that("mtl_search() describes each matching Dataset", {
 })
 
 test_that("a search with no match returns an empty tibble with the usual columns", {
-  local_mock_portal(actions = list(package_search = function(query, body) {
-    parse_portal_response('{"success": true, "result": {"count": 0, "results": []}}', "package_search")
-  }))
+  local_mock_portal(actions = list(package_search = empty_search))
   out <- mtl_search("zzzqqqxxx")
   expect_named(out, search_columns)
   expect_equal(nrow(out), 0)
@@ -41,6 +39,7 @@ test_that("keywords, Theme and Organisation become the Portal's q and fq", {
   mtl_search(theme = "transport")
   mtl_search(organisation = "bixi")
   mtl_search("velo", theme = "transport", organisation = "bixi")
+  mtl_search(organisation = "societe-de-transport-de-montreal")
 
   q <- search_queries(calls)
   expect_null(q[[1]]$q)
@@ -52,6 +51,7 @@ test_that("keywords, Theme and Organisation become the Portal's q and fq", {
   expect_equal(q[[4]]$fq, "organization:bixi")
   expect_equal(q[[5]]$q, "velo")
   expect_equal(q[[5]]$fq, "groups:transport AND organization:bixi")
+  expect_equal(q[[6]]$fq, "organization:societe-de-transport-de-montreal")
 })
 
 test_that("an unknown Theme or Organisation lists the valid ones", {

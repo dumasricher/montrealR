@@ -1,33 +1,26 @@
 resource_columns <- c("id", "title", "format", "size", "readable",
                       "queryable", "last_modified", "url")
 
-local_catalog_portal <- function(env = parent.frame()) {
-  local_mock_portal(
-    actions = list(package_search = permis_search, package_show = permis_package),
-    env = env
-  )
-}
-
 test_that("the Catalog lists every Resource of every Dataset", {
   local_catalog_portal()
-  cat <- suppressMessages(mtl_catalog())
+  catalog <- suppressMessages(mtl_catalog())
 
-  expect_s3_class(cat, "tbl_df")
-  expect_named(cat, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
-  expect_equal(nrow(cat), 5 + 1 + 3)
-  expect_equal(unique(cat$dataset), c("permis-construction",
+  expect_s3_class(catalog, "tbl_df")
+  expect_named(catalog, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
+  expect_equal(nrow(catalog), 5 + 1 + 3)
+  expect_equal(unique(catalog$dataset), c("permis-construction",
                                       "mesure-harmonisee-delais-delivrance-permis",
                                       "ententes-reglement-metropole-mixte"))
-  expect_equal(cat$dataset_title[[6]], "Mesure harmonisée des délais de délivrance de permis")
-  expect_equal(cat$organisation[[1]], "Ville de Montréal")
-  expect_equal(cat$themes[[1]], "Infrastructures")
-  expect_equal(cat$themes[[6]], character())
+  expect_equal(catalog$dataset_title[[6]], "Mesure harmonisée des délais de délivrance de permis")
+  expect_equal(catalog$organisation[[1]], "Ville de Montréal")
+  expect_equal(catalog$themes[[1]], "Infrastructures")
+  expect_equal(catalog$themes[[6]], character())
 })
 
 test_that("the Catalog's Resource columns are exactly mtl_resources()'s", {
   local_catalog_portal()
-  cat <- suppressMessages(mtl_catalog())
-  permis <- cat[cat$dataset == "permis-construction", resource_columns]
+  catalog <- suppressMessages(mtl_catalog())
+  permis <- catalog[catalog$dataset == "permis-construction", resource_columns]
   expect_identical(permis, mtl_resources("permis-construction"))
 })
 
@@ -57,11 +50,9 @@ test_that("mtl_clear_cache() also clears the Catalog", {
 })
 
 test_that("an empty Portal gives an empty Catalog with the usual columns", {
-  local_mock_portal(actions = list(package_search = function(query, body) {
-    parse_portal_response('{"success": true, "result": {"count": 0, "results": []}}', "package_search")
-  }))
-  cat <- suppressMessages(mtl_catalog())
-  expect_named(cat, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
-  expect_equal(nrow(cat), 0)
-  expect_s3_class(cat$last_modified, "POSIXct")
+  local_mock_portal(actions = list(package_search = empty_search))
+  catalog <- suppressMessages(mtl_catalog())
+  expect_named(catalog, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
+  expect_equal(nrow(catalog), 0)
+  expect_s3_class(catalog$last_modified, "POSIXct")
 })

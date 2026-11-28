@@ -23,6 +23,7 @@
 #'   short name, e.g. `"ville-de-montreal"`, `"bixi"` or
 #'   `"societe-de-transport-de-montreal"`.
 #'
+#' @details
 #' An unknown `theme` or `organisation` is an error that lists the valid
 #' short names. Several arguments are combined: Datasets must match them
 #' all.
@@ -195,12 +196,12 @@ fetch_catalog <- function() {
   # One row per Resource; the empty template keeps the columns when the
   # Portal has no Dataset at all.
   resources <- bind_rows(c(list(resources_tibble(list())), datasets$resources))
-  owner <- rep(seq_len(nrow(datasets)), vapply(datasets$resources, nrow, integer(1)))
+  dataset_row <- rep(seq_len(nrow(datasets)), vapply(datasets$resources, nrow, integer(1)))
   tibble::tibble(
-    dataset = datasets$dataset[owner],
-    dataset_title = datasets$title[owner],
-    organisation = datasets$organisation[owner],
-    themes = datasets$themes[owner],
+    dataset = datasets$dataset[dataset_row],
+    dataset_title = datasets$title[dataset_row],
+    organisation = datasets$organisation[dataset_row],
+    themes = datasets$themes[dataset_row],
     !!!resources
   )
 }

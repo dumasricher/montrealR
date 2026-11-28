@@ -66,3 +66,14 @@ search_queries <- function(calls) {
   calls <- Filter(function(x) x$action == "package_search", calls$actions)
   lapply(calls, `[[`, "query")
 }
+
+local_catalog_portal <- function(env = parent.frame()) {
+  local_mock_portal(
+    actions = list(package_search = permis_search, package_show = permis_package),
+    env = env
+  )
+}
+
+empty_search <- function(query, body) {
+  parse_portal_response('{"success": true, "result": {"count": 0, "results": []}}', "package_search")
+}
