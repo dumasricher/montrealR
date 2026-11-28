@@ -1,4 +1,4 @@
-# mtlR
+# montrealR
 
 An R package for pulling the City of Montreal's open data (Données ouvertes, donnees.montreal.ca) into R as ready-to-use tables.
 

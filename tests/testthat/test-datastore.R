@@ -66,7 +66,7 @@ test_that("without select, every column but the internal ones is asked for", {
 })
 
 test_that("large results are paged through transparently", {
-  withr::local_options(mtlR.page_size = 2)
+  withr::local_options(montrealR.page_size = 2)
   calls <- local_mock_portal(actions = fake_datastore(stats_table()))
   out <- suppressMessages(mtl_get("permis-construction", resource = stats_id, where = "1=1"))
   expect_equal(nrow(out), 3)
@@ -77,7 +77,7 @@ test_that("large results are paged through transparently", {
 })
 
 test_that("limit stops paging early", {
-  withr::local_options(mtlR.page_size = 2)
+  withr::local_options(montrealR.page_size = 2)
   calls <- local_mock_portal(actions = fake_datastore(stats_table()))
   out <- suppressMessages(mtl_get("permis-construction", resource = stats_id, limit = 2))
   expect_equal(nrow(out), 2)

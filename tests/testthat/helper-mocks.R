@@ -30,7 +30,7 @@ local_mock_portal <- function(actions = list(), files = list(),
     .env = env
   )
   withr::local_options(
-    mtlR.cache_dir = withr::local_tempdir(.local_envir = env),
+    montrealR.cache_dir = withr::local_tempdir(.local_envir = env),
     .local_envir = env
   )
   calls

@@ -2,7 +2,7 @@
 % Please edit documentation in R/cache.R
 \name{mtl_clear_cache}
 \alias{mtl_clear_cache}
-\title{Clear mtlR's cache}
+\title{Clear montrealR's cache}
 \usage{
 mtl_clear_cache()
 }
@@ -15,6 +15,6 @@ download it again. This deletes all of them. To refresh a single result,
 use \code{mtl_get(refresh = TRUE)} instead.
 }
 \details{
-The cache lives in \code{tools::R_user_dir("mtlR", "cache")}; set
-\code{options(mtlR.cache_dir = )} to use another folder.
+The cache lives in \code{tools::R_user_dir("montrealR", "cache")}; set
+\code{options(montrealR.cache_dir = )} to use another folder.
 }

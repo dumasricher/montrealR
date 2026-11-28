@@ -23,7 +23,7 @@ mtl_get(
 
 \item{resource}{The \code{id} of the Resource to import, from
 \code{\link[=mtl_resources]{mtl_resources()}}. Can be left out when the Dataset has only one
-Resource mtlR can read.}
+Resource montrealR can read.}
 
 \item{select}{Columns to return, as SQL, e.g.
 \code{"arrondissement, date_emission"}. Defaults to all columns.}
@@ -40,7 +40,7 @@ to map a queried CSV instead of downloading a much larger GeoJSON.
 GeoJSON Resources are always returned as \code{sf}.}
 
 \item{coords}{The longitude and latitude column names, in that order.
-By default, mtlR looks for \code{longitude}/\code{latitude}, \code{long}/\code{lat},
+By default, montrealR looks for \code{longitude}/\code{latitude}, \code{long}/\code{lat},
 \code{lon}/\code{lat} or \code{lng}/\code{lat}. If you use \code{select}, include them.}
 
 \item{crs}{The coordinate reference system of \code{coords}. Defaults to

@@ -5,7 +5,7 @@ test_that("successful responses return the result", {
 
 test_that("not-found errors get their own class", {
   text <- '{"success": false, "error": {"__type": "Not Found Error", "message": "Indisponible"}}'
-  expect_error(parse_portal_response(text, "package_show"), class = "mtlR_not_found")
+  expect_error(parse_portal_response(text, "package_show"), class = "montrealR_not_found")
 })
 
 test_that("SQL errors keep only the useful first line", {
@@ -16,5 +16,5 @@ test_that("SQL errors keep only the useful first line", {
 })
 
 test_that("non-JSON responses are reported", {
-  expect_error(parse_portal_response("<html>", "x"), class = "mtlR_portal_error")
+  expect_error(parse_portal_response("<html>", "x"), class = "montrealR_portal_error")
 })

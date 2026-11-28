@@ -15,6 +15,6 @@
       mtl_get("permis-construction", resource = "9c0569b0-1c40-4bf9-abef-add2771f3e21")
     Condition
       Error in `mtl_get()`:
-      ! mtlR can't read SHP Resources yet.
+      ! montrealR can't read SHP Resources yet.
       i Download it from <https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/9c0569b0-1c40-4bf9-abef-add2771f3e21/download/permis-construction.zip>.
 

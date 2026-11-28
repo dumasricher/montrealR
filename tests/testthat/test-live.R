@@ -1,8 +1,8 @@
 # Runs against the real Portal; skipped on CRAN and offline.
-test_that("the Portal still answers the way mtlR expects", {
+test_that("the Portal still answers the way montrealR expects", {
   skip_on_cran()
   skip_if_offline("donnees.montreal.ca")
-  withr::local_options(mtlR.cache_dir = withr::local_tempdir())
+  withr::local_options(montrealR.cache_dir = withr::local_tempdir())
 
   res <- mtl_resources("permis-construction")
   stats_id <- "6f875764-9353-43ee-9b7e-0a6abb647c7c"

@@ -4,4 +4,4 @@
 .Ruserdata
 .DS_Store
 *.Rcheck/
-mtlR_*.tar.gz
+montrealR_*.tar.gz

@@ -1,4 +1,4 @@
 library(testthat)
-library(mtlR)
+library(montrealR)
 
-test_check("mtlR")
+test_check("montrealR")

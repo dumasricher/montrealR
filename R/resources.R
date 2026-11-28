@@ -1,4 +1,4 @@
-# Formats mtlR can turn into an R object, in upper case.
+# Formats montrealR can turn into an R object, in upper case.
 readable_formats <- c("CSV", "GEOJSON")
 
 #' List the Resources of a Dataset
@@ -15,7 +15,7 @@ readable_formats <- c("CSV", "GEOJSON")
 #'   * `title`: the Resource's title on the Portal (never translated).
 #'   * `format`: the file format as given by the Portal (`"CSV"`, `"GeoJSON"`, ...).
 #'   * `size`: size in bytes, when the Portal knows it.
-#'   * `readable`: whether mtlR can import it (CSV and GeoJSON for now).
+#'   * `readable`: whether montrealR can import it (CSV and GeoJSON for now).
 #'   * `queryable`: whether it is in the Portal's DataStore, so `mtl_get()`
 #'     can filter it with `select`/`where` before downloading.
 #'   * `last_modified`: when the Resource last changed.
@@ -28,13 +28,13 @@ mtl_resources <- function(dataset) {
   call <- rlang::current_env()
   result <- tryCatch(
     portal_action("package_show", query = list(id = dataset)),
-    mtlR_not_found = function(e) {
+    montrealR_not_found = function(e) {
       cli::cli_abort(
         c(
           "Dataset {.val {dataset}} was not found on the Portal.",
           "i" = "Use the short name from the Dataset's URL, e.g. {.val permis-construction}."
         ),
-        class = "mtlR_not_found",
+        class = "montrealR_not_found",
         call = call
       )
     }

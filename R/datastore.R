@@ -3,7 +3,7 @@
 
 # The Portal returns at most this many rows per request.
 page_size <- function() {
-  getOption("mtlR.page_size", 32000L)
+  getOption("montrealR.page_size", 32000L)
 }
 
 fetch_datastore <- function(resource, select = NULL, where = NULL, limit = NULL) {
@@ -20,7 +20,7 @@ fetch_datastore <- function(resource, select = NULL, where = NULL, limit = NULL)
   order <- TRUE
   first <- tryCatch(
     run_sql(build_sql(id, columns, where, n, offset = 0, order = TRUE)),
-    mtlR_portal_error = function(e) NULL
+    montrealR_portal_error = function(e) NULL
   )
   if (is.null(first)) {
     order <- FALSE
@@ -71,7 +71,7 @@ run_sql <- function(sql) {
     cli::cli_abort(
       c(
         "The Portal cut the result short.",
-        "i" = "Set a smaller {.code options(mtlR.page_size = )} (currently {page_size()})."
+        "i" = "Set a smaller {.code options(montrealR.page_size = )} (currently {page_size()})."
       ),
       call = NULL
     )

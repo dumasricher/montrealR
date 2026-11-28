@@ -42,7 +42,7 @@ test_that("a Dataset with several readable Resources asks which one", {
 
 test_that("unknown and unreadable Resources are explained", {
   local_permis()
-  expect_error(mtl_get("permis-construction", resource = "nope"), class = "mtlR_unknown_resource")
+  expect_error(mtl_get("permis-construction", resource = "nope"), class = "montrealR_unknown_resource")
   expect_snapshot(
     mtl_get("permis-construction", resource = "9c0569b0-1c40-4bf9-abef-add2771f3e21"),
     error = TRUE

@@ -4,12 +4,12 @@
 # `portal_download()`, so tests can mock these two functions.
 
 portal_url <- function() {
-  getOption("mtlR.portal_url", "https://donnees.montreal.ca")
+  getOption("montrealR.portal_url", "https://donnees.montreal.ca")
 }
 
 portal_request <- function(url) {
   httr2::request(url) |>
-    httr2::req_user_agent("mtlR (https://github.com/dumasricher/mtlR)") |>
+    httr2::req_user_agent("montrealR (https://github.com/dumasricher/mtlR)") |>
     httr2::req_retry(max_tries = 3) |>
     # CKAN reports errors as JSON with a 4xx status; let us read the body.
     httr2::req_error(is_error = function(resp) FALSE)
@@ -38,7 +38,7 @@ parse_portal_response <- function(text, action) {
     error = function(e) {
       cli::cli_abort(
         "The Portal returned a response that isn't JSON for {.val {action}}.",
-        class = "mtlR_portal_error",
+        class = "montrealR_portal_error",
         call = NULL
       )
     }
@@ -64,8 +64,8 @@ portal_abort <- function(error, action) {
       rlang::set_names(lines, rep("x", length(lines)))
     ),
     class = c(
-      if (identical(type, "Not Found Error")) "mtlR_not_found",
-      "mtlR_portal_error"
+      if (identical(type, "Not Found Error")) "montrealR_not_found",
+      "montrealR_portal_error"
     ),
     call = NULL
   )
@@ -79,7 +79,7 @@ portal_download <- function(url, path) {
   if (httr2::resp_is_error(resp)) {
     cli::cli_abort(
       "Downloading {.url {url}} failed (HTTP {httr2::resp_status(resp)}).",
-      class = "mtlR_portal_error",
+      class = "montrealR_portal_error",
       call = NULL
     )
   }

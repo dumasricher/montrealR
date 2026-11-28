@@ -18,7 +18,7 @@ A tibble with one row per Resource and the columns:
 \item \code{title}: the Resource's title on the Portal (never translated).
 \item \code{format}: the file format as given by the Portal (\code{"CSV"}, \code{"GeoJSON"}, ...).
 \item \code{size}: size in bytes, when the Portal knows it.
-\item \code{readable}: whether mtlR can import it (CSV and GeoJSON for now).
+\item \code{readable}: whether montrealR can import it (CSV and GeoJSON for now).
 \item \code{queryable}: whether it is in the Portal's DataStore, so \code{mtl_get()}
 can filter it with \code{select}/\code{where} before downloading.
 \item \code{last_modified}: when the Resource last changed.

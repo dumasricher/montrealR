@@ -29,7 +29,7 @@
 #'   <https://donnees.montreal.ca/dataset/permis-construction>.
 #' @param resource The `id` of the Resource to import, from
 #'   [mtl_resources()]. Can be left out when the Dataset has only one
-#'   Resource mtlR can read.
+#'   Resource montrealR can read.
 #' @param select Columns to return, as SQL, e.g.
 #'   `"arrondissement, date_emission"`. Defaults to all columns.
 #' @param where A SQL condition rows must meet, e.g.
@@ -41,7 +41,7 @@
 #'   to map a queried CSV instead of downloading a much larger GeoJSON.
 #'   GeoJSON Resources are always returned as `sf`.
 #' @param coords The longitude and latitude column names, in that order.
-#'   By default, mtlR looks for `longitude`/`latitude`, `long`/`lat`,
+#'   By default, montrealR looks for `longitude`/`latitude`, `long`/`lat`,
 #'   `lon`/`lat` or `lng`/`lat`. If you use `select`, include them.
 #' @param crs The coordinate reference system of `coords`. Defaults to
 #'   WGS 84 (EPSG:4326), which longitude/latitude columns use.
@@ -95,7 +95,7 @@ mtl_get <- function(dataset, resource = NULL, select = NULL, where = NULL,
         "Resource {.val {chosen$id}} isn't in the Portal's DataStore, so it can't be filtered with {.arg select}, {.arg where} or {.arg limit}.",
         "i" = "Leave them out to download the whole file, or pick a queryable Resource from {.code mtl_resources(\"{dataset}\")}."
       ),
-      class = "mtlR_not_queryable"
+      class = "montrealR_not_queryable"
     )
   }
 
@@ -135,10 +135,10 @@ choose_resource <- function(resources, dataset, resource,
     if (nrow(readable) == 0) {
       cli::cli_abort(
         c(
-          "Dataset {.val {dataset}} has no Resource mtlR can read yet.",
-          "i" = "mtlR reads {.field CSV} and {.field GeoJSON}; see {.code mtl_resources(\"{dataset}\")} for download links."
+          "Dataset {.val {dataset}} has no Resource montrealR can read yet.",
+          "i" = "montrealR reads {.field CSV} and {.field GeoJSON}; see {.code mtl_resources(\"{dataset}\")} for download links."
         ),
-        class = "mtlR_no_readable_resource",
+        class = "montrealR_no_readable_resource",
         call = call
       )
     }
@@ -147,7 +147,7 @@ choose_resource <- function(resources, dataset, resource,
         "Dataset {.val {dataset}} has {nrow(readable)} readable Resources; choose one with {.arg resource}:",
         describe_resources(readable)
       ),
-      class = "mtlR_ambiguous_resource",
+      class = "montrealR_ambiguous_resource",
       call = call
     )
   }
@@ -161,17 +161,17 @@ choose_resource <- function(resources, dataset, resource,
         "i" = "Readable Resources:",
         describe_resources(readable)
       ),
-      class = "mtlR_unknown_resource",
+      class = "montrealR_unknown_resource",
       call = call
     )
   }
   if (!match$readable) {
     cli::cli_abort(
       c(
-        "mtlR can't read {.field {match$format}} Resources yet.",
+        "montrealR can't read {.field {match$format}} Resources yet.",
         "i" = "Download it from {.url {match$url}}."
       ),
-      class = "mtlR_unreadable_resource",
+      class = "montrealR_unreadable_resource",
       call = call
     )
   }

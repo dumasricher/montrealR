@@ -1,7 +1,7 @@
 # Results are cached as .rds files, one per distinct request.
 
 cache_dir <- function() {
-  getOption("mtlR.cache_dir", tools::R_user_dir("mtlR", which = "cache"))
+  getOption("montrealR.cache_dir", tools::R_user_dir("montrealR", which = "cache"))
 }
 
 cache_path <- function(request) {
@@ -23,14 +23,14 @@ with_cache <- function(request, fetch, refresh = FALSE) {
   result
 }
 
-#' Clear mtlR's cache
+#' Clear montrealR's cache
 #'
 #' [mtl_get()] keeps every result on disk so re-running a script doesn't
 #' download it again. This deletes all of them. To refresh a single result,
 #' use `mtl_get(refresh = TRUE)` instead.
 #'
-#' The cache lives in `tools::R_user_dir("mtlR", "cache")`; set
-#' `options(mtlR.cache_dir = )` to use another folder.
+#' The cache lives in `tools::R_user_dir("montrealR", "cache")`; set
+#' `options(montrealR.cache_dir = )` to use another folder.
 #'
 #' @return The number of cached results deleted, invisibly.
 #' @export
