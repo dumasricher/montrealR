@@ -1,0 +1,15 @@
+# Runs against the real Portal; skipped on CRAN and offline.
+test_that("the Portal still answers the way mtlR expects", {
+  skip_on_cran()
+  skip_if_offline("donnees.montreal.ca")
+  withr::local_options(mtlR.cache_dir = withr::local_tempdir())
+
+  res <- mtl_resources("permis-construction")
+  stats_id <- "6f875764-9353-43ee-9b7e-0a6abb647c7c"
+  expect_true(stats_id %in% res$id)
+  expect_true(res$queryable[res$id == stats_id])
+
+  queried <- suppressMessages(mtl_get("permis-construction", resource = stats_id, limit = 5))
+  downloaded <- suppressMessages(mtl_get("permis-construction", resource = stats_id))
+  expect_identical(queried, downloaded[1:5, ])
+})

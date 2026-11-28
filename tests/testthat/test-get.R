@@ -68,3 +68,22 @@ test_that("format_bytes() is readable", {
   expect_equal(format_bytes(12), "12 B")
   expect_equal(format_bytes(NA), "")
 })
+
+test_that("a GeoJSON Resource is returned as sf", {
+  skip_if_not_installed("sf")
+  geo_url <- "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/311f92e1-224f-43e5-83d3-f578ba23d104/download/permis-construction.geojson"
+  local_mock_portal(
+    actions = list(package_show = permis_package),
+    files = rlang::set_names(list(fixture_path("points.geojson")), geo_url)
+  )
+  out <- suppressMessages(
+    mtl_get("permis-construction", resource = "311f92e1-224f-43e5-83d3-f578ba23d104")
+  )
+  expect_s3_class(out, "sf")
+  expect_equal(out$id_permis, c("1", "2"))
+  # as_sf = TRUE on something that is already sf is a no-op
+  expect_identical(
+    suppressMessages(mtl_get("permis-construction", resource = "311f92e1-224f-43e5-83d3-f578ba23d104", as_sf = TRUE)),
+    out
+  )
+})

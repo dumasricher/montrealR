@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {"id_permis": "1", "arrondissement": "Verdun"}, "geometry": {"type": "Point", "coordinates": [-73.568, 45.460]}},
+ {"type": "Feature", "properties": {"id_permis": "2", "arrondissement": "Verdun"}, "geometry": {"type": "Point", "coordinates": [-73.569, 45.468]}}
+]}
