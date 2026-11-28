@@ -24,6 +24,14 @@ _Avoid_: Database, API
 A Resource that is in the DataStore, so it can be filtered and selected on the Portal before it reaches R.
 _Avoid_: Indexed resource, API resource
 
+**Theme**:
+One of the Portal's subject categories (e.g. Transport, Santé) that Datasets are classified under; a Dataset can have several or none. Called "groups" in CKAN.
+_Avoid_: Group, category, topic
+
+**Organisation**:
+The body that publishes a Dataset on the Portal, e.g. Ville de Montréal, the STM or BIXI.
+_Avoid_: Publisher, owner, organization (in prose)
+
 **Catalog**:
 A browsable listing of every Dataset and Resource currently on the Portal, built from the Portal itself.
 _Avoid_: Glossary, index, inventory
