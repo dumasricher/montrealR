@@ -5,7 +5,7 @@
 
 montrealR brings the City of Montreal's open data ([Données ouvertes](https://donnees.montreal.ca)) into R as ready-to-use tibbles and `sf` objects. It's a thin wrapper around the Portal, in the spirit of [VancouvR](https://mountainmath.github.io/VancouvR/).
 
-montrealR is at an early stage: it reads **CSV** and **GeoJSON** Resources from any Dataset, and it's tested on the [building permits](https://donnees.montreal.ca/dataset/permis-construction) Dataset.
+montrealR is at an early stage: it searches the whole Portal, reads **CSV** and **GeoJSON** Resources from any Dataset, and it's tested on the [building permits](https://donnees.montreal.ca/dataset/permis-construction) Dataset.
 
 ## Installation
 
@@ -46,7 +46,12 @@ mtl_search("permis construction")[, c("dataset", "n_resources", "any_queryable")
 #> 3 ententes-reglement-metropole-mixte                   3 TRUE
 
 # Everything BIXI publishes about transport
-mtl_search(theme = "transport", organisation = "bixi")
+mtl_search(theme = "transport", organisation = "bixi")[, c("dataset", "title")]
+#> # A tibble: 2 × 2
+#>   dataset                          title
+#>   <chr>                            <chr>
+#> 1 bixi-etat-des-stations           État des stations
+#> 2 bixi-historique-des-deplacements Historique des déplacements
 ```
 
 `mtl_catalog()` gives every Resource of every Dataset in one tibble, with the same columns as `mtl_resources()` plus the Dataset each belongs to, so you can filter across the whole Portal:
@@ -110,7 +115,7 @@ plot(sf::st_geometry(verdun_map))
 
 ### Caching
 
-Every result, and the day's Catalog, is cached on disk, so re-running a script is instant. The cache follows the Resource's last update on the Portal, so new data is fetched automatically. Use `refresh = TRUE` to force a fresh copy, or `mtl_clear_cache()` to empty the cache.
+Every result, and the day's Catalog, is cached on disk, so re-running a script is instant. The cache follows the Resource's last update on the Portal, so new data is fetched automatically. Use `refresh = TRUE` to force a fresh copy, or `mtl_clear_cache()` to empty the cache. Searches aren't cached: `mtl_search()` always shows the Portal as it is now.
 
 ## Language
 
