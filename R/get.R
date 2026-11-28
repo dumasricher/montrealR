@@ -36,10 +36,20 @@
 #'   `"arrondissement = 'Verdun'"`.
 #' @param limit The maximum number of rows to return. Defaults to all
 #'   matching rows; set it to e.g. `100` for a quick look.
+#' @param as_sf If `TRUE`, turn the coordinate columns into point
+#'   geometries and return an `sf` object (requires the sf package). Handy
+#'   to map a queried CSV instead of downloading a much larger GeoJSON.
+#'   GeoJSON Resources are always returned as `sf`.
+#' @param coords The longitude and latitude column names, in that order.
+#'   By default, mtlR looks for `longitude`/`latitude`, `long`/`lat`,
+#'   `lon`/`lat` or `lng`/`lat`. If you use `select`, include them.
+#' @param crs The coordinate reference system of `coords`. Defaults to
+#'   WGS 84 (EPSG:4326), which longitude/latitude columns use.
 #' @param refresh If `TRUE`, ignore the cache and fetch from the Portal.
 #'
-#' @return A tibble, or an `sf` object for GeoJSON Resources. Column names
-#'   and values are exactly as the City publishes them.
+#' @return A tibble, or an `sf` object for GeoJSON Resources and when
+#'   `as_sf = TRUE`. Column names and values are exactly as the City
+#'   publishes them.
 #' @seealso [mtl_resources()] to find Resource ids, [mtl_clear_cache()].
 #' @export
 #' @examplesIf interactive()
@@ -54,12 +64,26 @@
 #'   select = "date_emission, description_type_demande, nb_logements",
 #'   where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'"
 #' )
+#'
+#' # The same permits as points on a map
+#' verdun <- mtl_get(
+#'   "permis-construction",
+#'   resource = "5232a72d-235a-48eb-ae20-bb9d501300ad",
+#'   where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'",
+#'   as_sf = TRUE
+#' )
+#' plot(sf::st_geometry(verdun))
 mtl_get <- function(dataset, resource = NULL, select = NULL, where = NULL,
-                    limit = NULL, refresh = FALSE) {
+                    limit = NULL, as_sf = FALSE, coords = NULL, crs = 4326,
+                    refresh = FALSE) {
   check_string(dataset)
   if (!is.null(select)) check_string(select)
   if (!is.null(where)) check_string(where)
   if (!is.null(limit)) check_limit(limit)
+  if (!rlang::is_bool(as_sf)) cli::cli_abort("{.arg as_sf} must be `TRUE` or `FALSE`.")
+  if (!is.null(coords) && (!is.character(coords) || length(coords) != 2)) {
+    cli::cli_abort("{.arg coords} must be two column names: longitude, then latitude.")
+  }
 
   resources <- mtl_resources(dataset)
   chosen <- choose_resource(resources, dataset, resource)
@@ -87,7 +111,11 @@ mtl_get <- function(dataset, resource = NULL, select = NULL, where = NULL,
   } else {
     function() fetch_file(chosen)
   }
-  with_cache(request, fetch, refresh = refresh)
+  result <- with_cache(request, fetch, refresh = refresh)
+  if (as_sf) {
+    result <- as_sf_points(result, coords = coords, crs = crs)
+  }
+  result
 }
 
 check_limit <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {

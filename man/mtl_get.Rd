@@ -10,6 +10,9 @@ mtl_get(
   select = NULL,
   where = NULL,
   limit = NULL,
+  as_sf = FALSE,
+  coords = NULL,
+  crs = 4326,
   refresh = FALSE
 )
 }
@@ -31,11 +34,24 @@ Resource mtlR can read.}
 \item{limit}{The maximum number of rows to return. Defaults to all
 matching rows; set it to e.g. \code{100} for a quick look.}
 
+\item{as_sf}{If \code{TRUE}, turn the coordinate columns into point
+geometries and return an \code{sf} object (requires the sf package). Handy
+to map a queried CSV instead of downloading a much larger GeoJSON.
+GeoJSON Resources are always returned as \code{sf}.}
+
+\item{coords}{The longitude and latitude column names, in that order.
+By default, mtlR looks for \code{longitude}/\code{latitude}, \code{long}/\code{lat},
+\code{lon}/\code{lat} or \code{lng}/\code{lat}. If you use \code{select}, include them.}
+
+\item{crs}{The coordinate reference system of \code{coords}. Defaults to
+WGS 84 (EPSG:4326), which longitude/latitude columns use.}
+
 \item{refresh}{If \code{TRUE}, ignore the cache and fetch from the Portal.}
 }
 \value{
-A tibble, or an \code{sf} object for GeoJSON Resources. Column names
-and values are exactly as the City publishes them.
+A tibble, or an \code{sf} object for GeoJSON Resources and when
+\code{as_sf = TRUE}. Column names and values are exactly as the City
+publishes them.
 }
 \description{
 Fetches one Resource of a Dataset and returns it ready to use: a tibble
@@ -79,6 +95,15 @@ mtl_get(
   select = "date_emission, description_type_demande, nb_logements",
   where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'"
 )
+
+# The same permits as points on a map
+verdun <- mtl_get(
+  "permis-construction",
+  resource = "5232a72d-235a-48eb-ae20-bb9d501300ad",
+  where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'",
+  as_sf = TRUE
+)
+plot(sf::st_geometry(verdun))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
