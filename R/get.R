@@ -1,9 +1,28 @@
 #' Import a Resource from the Portal
 #'
 #' Fetches one Resource of a Dataset and returns it ready to use: a tibble
-#' for CSV, an `sf` object for GeoJSON. Results are cached on disk, so
-#' running the same call again is instant; use `refresh = TRUE` to fetch a
-#' fresh copy (some Datasets, like real-time air quality, change often).
+#' for CSV, an `sf` object for GeoJSON.
+#'
+#' @section Downloading or querying:
+#' Without `select`, `where` or `limit`, the whole file is downloaded.
+#' With any of them, the Resource is queried on the Portal's DataStore and
+#' only the matching rows and columns are transferred, which is much
+#' faster for large Resources. Only Resources marked `queryable` in
+#' [mtl_resources()] can be queried; asking to filter any other Resource is
+#' an error rather than a silent full download.
+#'
+#' `select` and `where` are pieces of PostgreSQL. Column names that contain
+#' capitals, spaces or accents must be wrapped in double quotes
+#' (`where = "\"stationId\" = '03'"`). Every DataStore column is stored
+#' as text, so compare with quoted values (`annee = '2020'`) or cast them
+#' (`annee::int >= 2020`). Either way, the result's columns are converted
+#' to numbers and dates exactly as if the file had been downloaded.
+#'
+#' @section Caching:
+#' Results are cached on disk, so running the same call again is instant.
+#' The cache is keyed on the Resource's last modification on the Portal, so
+#' an updated Resource is fetched again automatically; use `refresh = TRUE`
+#' to force a fresh copy, or [mtl_clear_cache()] to empty the cache.
 #'
 #' @param dataset The Dataset's short name, as it appears in its Portal URL:
 #'   `"permis-construction"` for
@@ -11,6 +30,12 @@
 #' @param resource The `id` of the Resource to import, from
 #'   [mtl_resources()]. Can be left out when the Dataset has only one
 #'   Resource mtlR can read.
+#' @param select Columns to return, as SQL, e.g.
+#'   `"arrondissement, date_emission"`. Defaults to all columns.
+#' @param where A SQL condition rows must meet, e.g.
+#'   `"arrondissement = 'Verdun'"`.
+#' @param limit The maximum number of rows to return. Defaults to all
+#'   matching rows; set it to e.g. `100` for a quick look.
 #' @param refresh If `TRUE`, ignore the cache and fetch from the Portal.
 #'
 #' @return A tibble, or an `sf` object for GeoJSON Resources. Column names
@@ -20,13 +45,55 @@
 #' @examplesIf interactive()
 #' # Summary statistics on building permits (small CSV)
 #' mtl_get("permis-construction", resource = "6f875764-9353-43ee-9b7e-0a6abb647c7c")
-mtl_get <- function(dataset, resource = NULL, refresh = FALSE) {
+#'
+#' # Only Verdun's recent permits, queried on the Portal instead of
+#' # downloading the whole 190 MB file
+#' mtl_get(
+#'   "permis-construction",
+#'   resource = "5232a72d-235a-48eb-ae20-bb9d501300ad",
+#'   select = "date_emission, description_type_demande, nb_logements",
+#'   where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'"
+#' )
+mtl_get <- function(dataset, resource = NULL, select = NULL, where = NULL,
+                    limit = NULL, refresh = FALSE) {
   check_string(dataset)
+  if (!is.null(select)) check_string(select)
+  if (!is.null(where)) check_string(where)
+  if (!is.null(limit)) check_limit(limit)
+
   resources <- mtl_resources(dataset)
   chosen <- choose_resource(resources, dataset, resource)
 
-  request <- list(resource = chosen$id, last_modified = chosen$last_modified)
-  with_cache(request, function() fetch_file(chosen), refresh = refresh)
+  query <- !is.null(select) || !is.null(where) || !is.null(limit)
+  if (query && !chosen$queryable) {
+    cli::cli_abort(
+      c(
+        "Resource {.val {chosen$id}} isn't in the Portal's DataStore, so it can't be filtered with {.arg select}, {.arg where} or {.arg limit}.",
+        "i" = "Leave them out to download the whole file, or pick a queryable Resource from {.code mtl_resources(\"{dataset}\")}."
+      ),
+      class = "mtlR_not_queryable"
+    )
+  }
+
+  request <- list(
+    resource = chosen$id,
+    last_modified = chosen$last_modified,
+    select = select,
+    where = where,
+    limit = limit
+  )
+  fetch <- if (query) {
+    function() fetch_datastore(chosen, select = select, where = where, limit = limit)
+  } else {
+    function() fetch_file(chosen)
+  }
+  with_cache(request, fetch, refresh = refresh)
+}
+
+check_limit <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 1 || x != trunc(x)) {
+    cli::cli_abort("{.arg {arg}} must be a single positive whole number.", call = call)
+  }
 }
 
 choose_resource <- function(resources, dataset, resource,

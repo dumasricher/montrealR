@@ -4,7 +4,14 @@
 \alias{mtl_get}
 \title{Import a Resource from the Portal}
 \usage{
-mtl_get(dataset, resource = NULL, refresh = FALSE)
+mtl_get(
+  dataset,
+  resource = NULL,
+  select = NULL,
+  where = NULL,
+  limit = NULL,
+  refresh = FALSE
+)
 }
 \arguments{
 \item{dataset}{The Dataset's short name, as it appears in its Portal URL:
@@ -15,6 +22,15 @@ mtl_get(dataset, resource = NULL, refresh = FALSE)
 \code{\link[=mtl_resources]{mtl_resources()}}. Can be left out when the Dataset has only one
 Resource mtlR can read.}
 
+\item{select}{Columns to return, as SQL, e.g.
+\code{"arrondissement, date_emission"}. Defaults to all columns.}
+
+\item{where}{A SQL condition rows must meet, e.g.
+\code{"arrondissement = 'Verdun'"}.}
+
+\item{limit}{The maximum number of rows to return. Defaults to all
+matching rows; set it to e.g. \code{100} for a quick look.}
+
 \item{refresh}{If \code{TRUE}, ignore the cache and fetch from the Portal.}
 }
 \value{
@@ -23,14 +39,46 @@ and values are exactly as the City publishes them.
 }
 \description{
 Fetches one Resource of a Dataset and returns it ready to use: a tibble
-for CSV, an \code{sf} object for GeoJSON. Results are cached on disk, so
-running the same call again is instant; use \code{refresh = TRUE} to fetch a
-fresh copy (some Datasets, like real-time air quality, change often).
+for CSV, an \code{sf} object for GeoJSON.
 }
+\section{Downloading or querying}{
+
+Without \code{select}, \code{where} or \code{limit}, the whole file is downloaded.
+With any of them, the Resource is queried on the Portal's DataStore and
+only the matching rows and columns are transferred, which is much
+faster for large Resources. Only Resources marked \code{queryable} in
+\code{\link[=mtl_resources]{mtl_resources()}} can be queried; asking to filter any other Resource is
+an error rather than a silent full download.
+
+\code{select} and \code{where} are pieces of PostgreSQL. Column names that contain
+capitals, spaces or accents must be wrapped in double quotes
+(\verb{where = "\\"stationId\\" = '03'"}). Every DataStore column is stored
+as text, so compare with quoted values (\code{annee = '2020'}) or cast them
+(\code{annee::int >= 2020}). Either way, the result's columns are converted
+to numbers and dates exactly as if the file had been downloaded.
+}
+
+\section{Caching}{
+
+Results are cached on disk, so running the same call again is instant.
+The cache is keyed on the Resource's last modification on the Portal, so
+an updated Resource is fetched again automatically; use \code{refresh = TRUE}
+to force a fresh copy, or \code{\link[=mtl_clear_cache]{mtl_clear_cache()}} to empty the cache.
+}
+
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Summary statistics on building permits (small CSV)
 mtl_get("permis-construction", resource = "6f875764-9353-43ee-9b7e-0a6abb647c7c")
+
+# Only Verdun's recent permits, queried on the Portal instead of
+# downloading the whole 190 MB file
+mtl_get(
+  "permis-construction",
+  resource = "5232a72d-235a-48eb-ae20-bb9d501300ad",
+  select = "date_emission, description_type_demande, nb_logements",
+  where = "arrondissement = 'Verdun' AND date_emission >= '2024-01-01'"
+)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
