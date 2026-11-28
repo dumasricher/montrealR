@@ -32,6 +32,41 @@ mtl_resources("permis-construction")[, c("id", "format", "size", "readable", "qu
 #> 5 6f875764-9353-43ee-9b7e-0a6abb647c7c CSV         92562 TRUE     TRUE
 ```
 
+## Finding data
+
+`mtl_search()` searches the Portal by keyword, Theme or Organisation and returns one row per Dataset. Metadata is in French, so search in French; accents are optional (`"velo"` finds the same Datasets as `"vélo"`).
+
+``` r
+mtl_search("permis construction")[, c("dataset", "n_resources", "any_queryable")]
+#> # A tibble: 3 × 3
+#>   dataset                                    n_resources any_queryable
+#>   <chr>                                            <int> <lgl>
+#> 1 permis-construction                                  5 TRUE
+#> 2 mesure-harmonisee-delais-delivrance-permis           1 TRUE
+#> 3 ententes-reglement-metropole-mixte                   3 TRUE
+
+# Everything BIXI publishes about transport
+mtl_search(theme = "transport", organisation = "bixi")
+```
+
+`mtl_catalog()` gives every Resource of every Dataset in one tibble, with the same columns as `mtl_resources()` plus the Dataset each belongs to, so you can filter across the whole Portal:
+
+``` r
+catalog <- mtl_catalog()
+csv <- catalog[catalog$format == "CSV" & catalog$queryable, ]
+```
+
+The Catalog is cached for the day; use `refresh = TRUE` to rebuild it now.
+
+The full workflow is search, then list Resources, then get:
+
+``` r
+mtl_search("permis construction")$dataset[[1]]
+#> [1] "permis-construction"
+mtl_resources("permis-construction")
+mtl_get("permis-construction", resource = "6f875764-9353-43ee-9b7e-0a6abb647c7c")
+```
+
 ## Importing data
 
 `mtl_get()` downloads a Resource and returns it with proper column types:
@@ -75,7 +110,7 @@ plot(sf::st_geometry(verdun_map))
 
 ### Caching
 
-Every result is cached on disk, so re-running a script is instant. The cache follows the Resource's last update on the Portal, so new data is fetched automatically. Use `refresh = TRUE` to force a fresh copy, or `mtl_clear_cache()` to empty the cache.
+Every result, and the day's Catalog, is cached on disk, so re-running a script is instant. The cache follows the Resource's last update on the Portal, so new data is fetched automatically. Use `refresh = TRUE` to force a fresh copy, or `mtl_clear_cache()` to empty the cache.
 
 ## Language
 
@@ -83,7 +118,6 @@ Function names are in English. Data and Metadata (titles, column names, values) 
 
 ## Roadmap
 
-- Search the Portal and browse a Catalog of every Dataset and Resource
 - More formats (Shapefile, XLSX, ...)
 
 ## License

@@ -1,0 +1,136 @@
+{
+ "help": "https://donnees.montreal.ca/api/3/action/help_show?name=package_search",
+ "success": true,
+ "result": {
+  "count": 3,
+  "results": [
+   {
+    "name": "permis-construction",
+    "title": "Permis de construction, transformation et démolition",
+    "metadata_modified": "2026-11-26T06:22:34.460426",
+    "organization": {
+     "name": "ville-de-montreal",
+     "title": "Ville de Montréal"
+    },
+    "groups": [
+     {
+      "name": "infrastructures",
+      "title": "Infrastructures"
+     }
+    ],
+    "resources": [
+     {
+      "id": "0e5fdc82-8e49-4279-8d82-b453fa064b8b",
+      "name": "Visualisation des données",
+      "format": "WEB",
+      "size": null,
+      "datastore_active": false,
+      "last_modified": null,
+      "url": "https://app.powerbi.com/view?r=eyJrIjoiYjAxYzI1M2UtMjA0MC00ODM5LWI2ODMtMzVjNjNiNjU2NmZhIiwidCI6IjlmMTVkMmRjLTg3NTMtNGY4My1hYWMyLWE1ODI4OGQzYTRiYyJ9"
+     },
+     {
+      "id": "5232a72d-235a-48eb-ae20-bb9d501300ad",
+      "name": "Permis de construction, transformation et démolition",
+      "format": "CSV",
+      "size": 187408924,
+      "datastore_active": true,
+      "last_modified": "2026-11-26T06:17:26.313222",
+      "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/5232a72d-235a-48eb-ae20-bb9d501300ad/download/permis-construction.csv"
+     },
+     {
+      "id": "311f92e1-224f-43e5-83d3-f578ba23d104",
+      "name": "Permis de construction, transformation et démolition",
+      "format": "GeoJSON",
+      "size": 438207255,
+      "datastore_active": false,
+      "last_modified": "2026-11-26T06:16:52.052913",
+      "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/311f92e1-224f-43e5-83d3-f578ba23d104/download/permis-construction.geojson"
+     },
+     {
+      "id": "9c0569b0-1c40-4bf9-abef-add2771f3e21",
+      "name": "Permis de construction, transformation et démolition",
+      "format": "SHP",
+      "size": 84118770,
+      "datastore_active": false,
+      "last_modified": "2026-11-26T06:17:11.382344",
+      "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/9c0569b0-1c40-4bf9-abef-add2771f3e21/download/permis-construction.zip"
+     },
+     {
+      "id": "6f875764-9353-43ee-9b7e-0a6abb647c7c",
+      "name": "Statistiques sur les permis de construction, transformation et démolition",
+      "format": "CSV",
+      "size": 92562,
+      "datastore_active": true,
+      "last_modified": "2026-11-26T06:01:40.800370",
+      "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/6f875764-9353-43ee-9b7e-0a6abb647c7c/download/statistiques-permis-de-construction.csv"
+     }
+    ]
+   },
+   {
+    "name": "mesure-harmonisee-delais-delivrance-permis",
+    "title": "Mesure harmonisée des délais de délivrance de permis",
+    "metadata_modified": "2026-11-13T19:31:34.436778",
+    "organization": {
+     "name": "ville-de-montreal",
+     "title": "Ville de Montréal"
+    },
+    "groups": [],
+    "resources": [
+     {
+      "id": "02ef21a5-3a21-4112-a134-4d7d22348e44",
+      "name": "Mesure harmonisée des délais de permis",
+      "format": "CSV",
+      "size": 215755,
+      "datastore_active": true,
+      "last_modified": "2026-11-13T19:24:33.524027",
+      "url": "https://donnees.montreal.ca/dataset/b55d8446-ada2-4645-91c1-d5db8707caf3/resource/02ef21a5-3a21-4112-a134-4d7d22348e44/download/mesure-harmonisee-delais-permis.csv"
+     }
+    ]
+   },
+   {
+    "name": "ententes-reglement-metropole-mixte",
+    "title": "Ententes conclues dans le cadre du Règlement pour une métropole mixte",
+    "metadata_modified": "2026-11-22T00:02:38.127745",
+    "organization": {
+     "name": "ville-de-montreal",
+     "title": "Ville de Montréal"
+    },
+    "groups": [
+     {
+      "name": "politiques-sociales",
+      "title": "Politiques sociales"
+     }
+    ],
+    "resources": [
+     {
+      "id": "1b5a181d-11d4-4491-b3fa-b6e5264a2f47",
+      "name": "Ententes conclues",
+      "format": "CSV",
+      "size": 44901,
+      "datastore_active": true,
+      "last_modified": "2026-11-22T00:02:35.646817",
+      "url": "https://donnees.montreal.ca/dataset/90e7462a-7db6-466e-930d-82d215b2626d/resource/1b5a181d-11d4-4491-b3fa-b6e5264a2f47/download/ententes-conclues-rmm.csv"
+     },
+     {
+      "id": "ea4978cf-346a-4ac0-b825-77a636255b8b",
+      "name": "Ententes conclues",
+      "format": "SHP",
+      "size": 67763,
+      "datastore_active": false,
+      "last_modified": "2026-11-22T00:02:38.092151",
+      "url": "https://donnees.montreal.ca/dataset/90e7462a-7db6-466e-930d-82d215b2626d/resource/ea4978cf-346a-4ac0-b825-77a636255b8b/download/ententes-conclues-rmm.zip"
+     },
+     {
+      "id": "a3c56c19-2205-4ef6-9e25-c851c904ad4b",
+      "name": "Ententes conclues",
+      "format": "GeoJSON",
+      "size": 403427,
+      "datastore_active": false,
+      "last_modified": "2026-11-22T00:02:36.850664",
+      "url": "https://donnees.montreal.ca/dataset/90e7462a-7db6-466e-930d-82d215b2626d/resource/a3c56c19-2205-4ef6-9e25-c851c904ad4b/download/ententes-conclues-rmm.geojson"
+     }
+    ]
+   }
+  ]
+ }
+}

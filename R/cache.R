@@ -26,7 +26,8 @@ with_cache <- function(request, fetch, refresh = FALSE) {
 #' Clear montrealR's cache
 #'
 #' [mtl_get()] keeps every result on disk so re-running a script doesn't
-#' download it again. This deletes all of them. To refresh a single result,
+#' download it again, and [mtl_catalog()] keeps the day's Catalog. This
+#' deletes all of them. To refresh a single result,
 #' use `mtl_get(refresh = TRUE)` instead.
 #'
 #' The cache lives in `tools::R_user_dir("montrealR", "cache")`; set
