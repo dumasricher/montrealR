@@ -9,7 +9,7 @@ portal_url <- function() {
 
 portal_request <- function(url) {
   httr2::request(url) |>
-    httr2::req_user_agent("montrealR (https://github.com/dumasricher/mtlR)") |>
+    httr2::req_user_agent("montrealR (https://github.com/dumasricher/montrealR)") |>
     httr2::req_retry(max_tries = 3) |>
     # CKAN reports errors as JSON with a 4xx status; let us read the body.
     httr2::req_error(is_error = function(resp) FALSE)

@@ -6,7 +6,7 @@ An R wrapper for accessing City of Montreal's Open Data (Données ouvertes).
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `dumasricher/mtlR`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `dumasricher/montrealR`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

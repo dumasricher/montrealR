@@ -9,8 +9,8 @@ Description: A lightweight wrapper around the City of Montreal's open data
     on the portal's DataStore when possible so only the rows you need are
     downloaded. Results are cached locally between sessions.
 License: MIT + file LICENSE
-URL: https://github.com/dumasricher/mtlR
-BugReports: https://github.com/dumasricher/mtlR/issues
+URL: https://github.com/dumasricher/montrealR
+BugReports: https://github.com/dumasricher/montrealR/issues
 Depends:
     R (>= 4.1)
 Imports:

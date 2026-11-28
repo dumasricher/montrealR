@@ -11,8 +11,8 @@ A lightweight wrapper around the City of Montreal's open data portal (\url{https
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/dumasricher/mtlR}
-  \item Report bugs at \url{https://github.com/dumasricher/mtlR/issues}
+  \item \url{https://github.com/dumasricher/montrealR}
+  \item Report bugs at \url{https://github.com/dumasricher/montrealR/issues}
 }
 
 }

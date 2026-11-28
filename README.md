@@ -11,7 +11,7 @@ montrealR is at an early stage: it reads **CSV** and **GeoJSON** Resources from 
 
 ``` r
 # install.packages("pak")
-pak::pak("dumasricher/mtlR")
+pak::pak("dumasricher/montrealR")
 ```
 
 ## How the Portal is organised
