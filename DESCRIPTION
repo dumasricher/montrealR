@@ -1,0 +1,32 @@
+Package: mtlR
+Title: Access the City of Montreal's Open Data
+Version: 0.0.0.9000
+Authors@R:
+    person("Alexandre", "Dumas-Richer", , "alexandre.dumasricher@gmail.com", role = c("aut", "cre", "cph"))
+Description: A lightweight wrapper around the City of Montreal's open data
+    portal (<https://donnees.montreal.ca>). List the resources of a dataset
+    and import them into R as ready-to-use tibbles or 'sf' objects, filtering
+    on the portal's DataStore when possible so only the rows you need are
+    downloaded. Results are cached locally between sessions.
+License: MIT + file LICENSE
+URL: https://github.com/dumasricher/mtlR
+BugReports: https://github.com/dumasricher/mtlR/issues
+Depends:
+    R (>= 4.1)
+Imports:
+    cli,
+    httr2,
+    jsonlite,
+    readr,
+    rlang,
+    tibble,
+    tools
+Suggests:
+    sf,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1
