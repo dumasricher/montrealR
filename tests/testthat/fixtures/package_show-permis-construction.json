@@ -1,0 +1,55 @@
+{
+ "help": "https://donnees.montreal.ca/api/3/action/help_show?name=package_show",
+ "success": true,
+ "result": {
+  "name": "permis-construction",
+  "title": "Permis de construction, transformation et démolition",
+  "resources": [
+   {
+    "id": "0e5fdc82-8e49-4279-8d82-b453fa064b8b",
+    "name": "Visualisation des données",
+    "format": "WEB",
+    "size": null,
+    "datastore_active": false,
+    "last_modified": null,
+    "url": "https://app.powerbi.com/view?r=eyJrIjoiYjAxYzI1M2UtMjA0MC00ODM5LWI2ODMtMzVjNjNiNjU2NmZhIiwidCI6IjlmMTVkMmRjLTg3NTMtNGY4My1hYWMyLWE1ODI4OGQzYTRiYyJ9"
+   },
+   {
+    "id": "5232a72d-235a-48eb-ae20-bb9d501300ad",
+    "name": "Permis de construction, transformation et démolition",
+    "format": "CSV",
+    "size": 187408924,
+    "datastore_active": true,
+    "last_modified": "2026-11-26T06:17:26.313222",
+    "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/5232a72d-235a-48eb-ae20-bb9d501300ad/download/permis-construction.csv"
+   },
+   {
+    "id": "311f92e1-224f-43e5-83d3-f578ba23d104",
+    "name": "Permis de construction, transformation et démolition",
+    "format": "GeoJSON",
+    "size": 438207255,
+    "datastore_active": false,
+    "last_modified": "2026-11-26T06:16:52.052913",
+    "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/311f92e1-224f-43e5-83d3-f578ba23d104/download/permis-construction.geojson"
+   },
+   {
+    "id": "9c0569b0-1c40-4bf9-abef-add2771f3e21",
+    "name": "Permis de construction, transformation et démolition",
+    "format": "SHP",
+    "size": 84118770,
+    "datastore_active": false,
+    "last_modified": "2026-11-26T06:17:11.382344",
+    "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/9c0569b0-1c40-4bf9-abef-add2771f3e21/download/permis-construction.zip"
+   },
+   {
+    "id": "6f875764-9353-43ee-9b7e-0a6abb647c7c",
+    "name": "Statistiques sur les permis de construction, transformation et démolition",
+    "format": "CSV",
+    "size": 92562,
+    "datastore_active": true,
+    "last_modified": "2026-11-26T06:01:40.800370",
+    "url": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/6f875764-9353-43ee-9b7e-0a6abb647c7c/download/statistiques-permis-de-construction.csv"
+   }
+  ]
+ }
+}
