@@ -1,0 +1,8 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^CLAUDE\.md$
+^GLOSSARY\.md$
+^docs$
+^README\.Rmd$
+^\.github$
