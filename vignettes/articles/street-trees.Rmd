@@ -142,9 +142,17 @@ coverage |>
 ```
 
 So by this table, 14 of the 19 boroughs (*oui* means yes) are in the
-consolidated inventory. But `mtl_resources()` showed that the table was
-last modified in 2020, while the inventory itself is updated every couple
-of weeks. Metadata like this is a good starting point, not the final word:
+consolidated inventory. But how current is it? `mtl_resources()` also has
+a `last_modified` column:
+
+```{r last-modified}
+resources |>
+  filter(id %in% c(inventory_id, coverage_id)) |>
+  select(title, last_modified)
+```
+
+The table was last modified in 2020, while the inventory itself is updated
+every couple of weeks. A status table like this is a good starting point, not the final word:
 we'll check against the data itself in a moment.
 
 ## A first look
@@ -245,6 +253,19 @@ setdiff(clean_name(listed), clean_name(counts$ARROND_NOM))
 setdiff(clean_name(counts$ARROND_NOM), clean_name(listed))
 ```
 
+```{r check-coverage, include = FALSE}
+stopifnot(
+  setequal(
+    setdiff(clean_name(listed), clean_name(counts$ARROND_NOM)),
+    c("LaSalle", "Saint-Laurent")
+  ),
+  identical(
+    setdiff(clean_name(counts$ARROND_NOM), clean_name(listed)),
+    "Lachine"
+  )
+)
+```
+
 The status table is out of date. The data is our source of truth: 13 of
 the 19 boroughs are covered, and Anjou, LaSalle, Montréal-Nord, Outremont,
 Saint-Laurent and L'Île-Bizard–Sainte-Geneviève are not.
@@ -264,16 +285,17 @@ mtl_resources("limites-administratives-agglomeration") |>
 The boundaries come in two coordinate systems, each as GeoJSON and
 Shapefile. We take the GeoJSON in WGS 84, the usual longitude/latitude.
 
-This Resource isn't queryable, so `mtl_get()` downloads the whole file,
-about 1.3 MB. That's the other way montrealR fetches data: queryable
+This Resource isn't queryable, so `mtl_get()` downloads all of it, about
+1.3 MB. That's the other way montrealR fetches data: queryable
 Resources can be filtered on the Portal, everything else is downloaded
 whole. Since it's GeoJSON, we get an `sf` object, a table with a geometry
 column, ready to map with no extra steps:
 
 ```{r boundaries}
+boundaries_id <- "e18bfd07-edc8-4ce8-8a5a-3b617662a794"
 boundaries <- mtl_get(
   "limites-administratives-agglomeration",
-  resource = "e18bfd07-edc8-4ce8-8a5a-3b617662a794"
+  resource = boundaries_id
 )
 ```
 
@@ -363,10 +385,10 @@ It's empty, so all 13 covered boroughs match. We keep all 19 boroughs and
 compute the density:
 
 ```{r join}
-density <- boroughs |>
+borough_density <- boroughs |>
   left_join(counts, by = "borough") |>
   mutate(trees_per_km2 = trees / area_km2)
-density |>
+borough_density |>
   st_drop_geometry() |>
   as_tibble() |>
   select(borough, trees, trees_per_km2) |>
@@ -374,11 +396,24 @@ density |>
 ```
 
 The six boroughs that aren't in the consolidated inventory have no count,
-so their density is `NA`. On the map we draw them in grey, rather than
+so their density is `NA`.
+
+```{r check-density, include = FALSE}
+uncovered <- c(
+  "Anjou", "LaSalle", "Montréal-Nord", "Outremont", "Saint-Laurent",
+  "L'Île-Bizard-Sainte-Geneviève"
+)
+stopifnot(
+  setequal(borough_density$borough[is.na(borough_density$trees)], uncovered),
+  borough_density$borough[which.max(borough_density$trees_per_km2)] ==
+    "Le Plateau-Mont-Royal"
+)
+```
+ On the map we draw them in grey, rather than
 leave them out or, worse, show them as having no trees:
 
 ```{r choropleth}
-ggplot(density) +
+ggplot(borough_density) +
   geom_sf(aes(fill = trees_per_km2), colour = "white", linewidth = 0.3) +
   scale_fill_distiller(
     palette = "Greens",
