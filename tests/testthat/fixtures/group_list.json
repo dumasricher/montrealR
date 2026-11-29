@@ -1,0 +1,18 @@
+{
+ "help": "https://donnees.montreal.ca/api/3/action/help_show?name=group_list",
+ "success": true,
+ "result": [
+  "agriculture-alimentation",
+  "economie-entreprises",
+  "education-recherche",
+  "environnement-ressources-naturelles-energie",
+  "gouvernement-finances",
+  "infrastructures",
+  "loi-justice-securite-publique",
+  "politiques-sociales",
+  "sante",
+  "societe-culture",
+  "tourisme-sports-loisirs",
+  "transport"
+ ]
+}

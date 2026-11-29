@@ -1,0 +1,58 @@
+resource_columns <- c("id", "title", "format", "size", "readable",
+                      "queryable", "last_modified", "url")
+
+test_that("the Catalog lists every Resource of every Dataset", {
+  local_catalog_portal()
+  catalog <- suppressMessages(mtl_catalog())
+
+  expect_s3_class(catalog, "tbl_df")
+  expect_named(catalog, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
+  expect_equal(nrow(catalog), 5 + 1 + 3)
+  expect_equal(unique(catalog$dataset), c("permis-construction",
+                                      "mesure-harmonisee-delais-delivrance-permis",
+                                      "ententes-reglement-metropole-mixte"))
+  expect_equal(catalog$dataset_title[[6]], "Mesure harmonisée des délais de délivrance de permis")
+  expect_equal(catalog$organisation[[1]], "Ville de Montréal")
+  expect_equal(catalog$themes[[1]], "Infrastructures")
+  expect_equal(catalog$themes[[6]], character())
+})
+
+test_that("the Catalog's Resource columns are exactly mtl_resources()'s", {
+  local_catalog_portal()
+  catalog <- suppressMessages(mtl_catalog())
+  permis <- catalog[catalog$dataset == "permis-construction", resource_columns]
+  expect_identical(permis, mtl_resources("permis-construction"))
+})
+
+test_that("the Catalog is cached for the day, unless refresh = TRUE", {
+  calls <- local_catalog_portal()
+  n_searches <- function() length(search_queries(calls))
+  local_mocked_bindings(today = function() as.Date("2026-11-28"))
+
+  expect_message(first <- mtl_catalog(), "Catalog")
+  expect_identical(mtl_catalog(), first)
+  expect_equal(n_searches(), 1)
+
+  suppressMessages(mtl_catalog(refresh = TRUE))
+  expect_equal(n_searches(), 2)
+
+  local_mocked_bindings(today = function() as.Date("2026-11-29"))
+  suppressMessages(mtl_catalog())
+  expect_equal(n_searches(), 3)
+})
+
+test_that("mtl_clear_cache() also clears the Catalog", {
+  calls <- local_catalog_portal()
+  suppressMessages(mtl_catalog())
+  suppressMessages(mtl_clear_cache())
+  suppressMessages(mtl_catalog())
+  expect_length(search_queries(calls), 2)
+})
+
+test_that("an empty Portal gives an empty Catalog with the usual columns", {
+  local_mock_portal(actions = list(package_search = empty_search))
+  catalog <- suppressMessages(mtl_catalog())
+  expect_named(catalog, c("dataset", "dataset_title", "organisation", "themes", resource_columns))
+  expect_equal(nrow(catalog), 0)
+  expect_s3_class(catalog$last_modified, "POSIXct")
+})

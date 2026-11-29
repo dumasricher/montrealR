@@ -11,7 +11,8 @@ The number of cached results deleted, invisibly.
 }
 \description{
 \code{\link[=mtl_get]{mtl_get()}} keeps every result on disk so re-running a script doesn't
-download it again. This deletes all of them. To refresh a single result,
+download it again, and \code{\link[=mtl_catalog]{mtl_catalog()}} keeps the day's Catalog. This
+deletes all of them. To refresh a single result,
 use \code{mtl_get(refresh = TRUE)} instead.
 }
 \details{
