@@ -6,3 +6,5 @@
 ^docs$
 ^README\.Rmd$
 ^\.github$
+^\.lintr$
+^\.claude$

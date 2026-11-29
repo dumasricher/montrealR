@@ -1,0 +1,8 @@
+linters: linters_with_defaults(
+    # cli messages are kept as one string per line, so long lines are expected.
+    line_length_linter = NULL
+  )
+exclusions: list(
+    # lintr doesn't load tests/testthat/helper-*.R, so helpers look undefined.
+    "tests/testthat" = list(object_usage_linter = Inf)
+  )
