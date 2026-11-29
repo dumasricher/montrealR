@@ -22,6 +22,10 @@ Imports:
     tibble,
     tools
 Suggests:
+    dplyr,
+    ggplot2,
+    knitr,
+    rmarkdown,
     sf,
     testthat (>= 3.0.0),
     withr

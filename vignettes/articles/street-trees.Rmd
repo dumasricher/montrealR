@@ -1,0 +1,526 @@
+---
+title: "Montreal's street trees by borough"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  fig.width = 7,
+  fig.height = 6,
+  dpi = 96
+)
+options(tibble.width = 80, width = 80)
+```
+
+## The goal
+
+Montreal is a city of trees. The City keeps an inventory of every public
+tree it manages, and publishes it on its open data **Portal**,
+[donnees.montreal.ca](https://donnees.montreal.ca). In this article we use
+montrealR to answer one question from start to finish: **which Montreal
+boroughs have the densest street trees?**
+
+By the end we will have made these two maps: street trees per square
+kilometre in each borough, and every street tree of Le Plateau-Mont-Royal
+coloured by genus.
+
+```{r goal-maps, echo = FALSE, results = "hide", warning = FALSE, ref.label = c("libraries", "resource-ids", "coverage", "street-trees", "counts", "coverage-check", "boundaries", "boroughs", "area", "clean-names", "join", "choropleth", "plateau", "genus", "plateau-map")}
+```
+
+Along the way we will see how the Portal is organised, how to pick the
+right data, when to query the Portal rather than download, and a few traps
+that real City data sets for us.
+
+## Setup
+
+montrealR isn't on CRAN yet. We install it from GitHub, along with the
+packages we use for wrangling and mapping:
+
+```{r install, eval = FALSE}
+# install.packages("pak")
+pak::pak("dumasricher/montrealR")
+install.packages(c("dplyr", "ggplot2", "sf"))
+```
+
+Then we load them:
+
+```{r libraries, warning = FALSE}
+library(montrealR)
+library(dplyr)
+library(ggplot2)
+library(sf)
+```
+
+## How the Portal is organised
+
+The Portal publishes hundreds of **Datasets**. A Dataset is a collection
+about one subject; ours is
+[*Arbres publics sur le territoire de la Ville*](https://donnees.montreal.ca/dataset/arbres)
+(public trees on the City's territory). Each Dataset groups one or more
+**Resources**: the tables themselves, often in several formats (CSV,
+GeoJSON, Shapefile), plus documentation such as a PDF data dictionary. A
+Resource is what becomes a table in R.
+
+The Dataset's page also shows its **Metadata**: the City's own description
+of the data, who publishes it, when it was last updated and under which
+licence. Metadata is written in French, and montrealR returns it as is.
+
+To ask montrealR for a Dataset, we use the short name at the end of its
+Portal URL: `donnees.montreal.ca/dataset/`**`arbres`** is the Dataset
+`"arbres"`. Any Dataset we find while browsing the Portal can be opened the
+same way.
+
+## Finding the Resource
+
+`mtl_resources()` lists the Resources of a Dataset:
+
+```{r resources}
+resources <- mtl_resources("arbres")
+resources |>
+  select(id, title, format, size, readable, queryable)
+```
+
+The `title` is the City's name for each Resource. Translated, the six
+Resources are:
+
+1. the consolidated public tree inventory (for the boroughs that use the
+   City's central system);
+2. the history of trunk diameters for the same trees;
+3. the state of the tree inventory in each borough;
+4. the data dictionary;
+5. and 6. the trees of Montréal-Nord and of Outremont, which are published
+   separately.
+
+The other columns tell us how we can use each one. `format` and `size` (in
+bytes) say what we would download: the consolidated inventory is a 137 MB
+CSV. `readable` says whether montrealR can turn the Resource into a table;
+it reads CSV and GeoJSON, but not the PDF dictionary. `queryable` says
+whether the Resource is in the Portal's **DataStore**, a database copy of
+the Resource that we can filter on the Portal before anything reaches R.
+We'll come back to that.
+
+A Resource is identified by its `id`. We need two of them: the
+consolidated inventory and the inventory-status table.
+
+```{r resource-ids}
+inventory_id <- "64e28fe6-ef37-437a-972d-d1d3f1f7d891"
+coverage_id <- "c9f2c2d5-3041-4d83-9d09-e06c1c12e408"
+```
+
+## Reading the fine print
+
+The consolidated inventory's title ends with *Arrondissements dans le
+système corporatif seulement*: only the boroughs that use the City's
+central system. Before we compare boroughs, we need to know which ones are
+in it. That's what the inventory-status table is for.
+
+It's a small Resource (the Portal doesn't record its size, but it has only
+19 rows), so we read it whole by giving `mtl_get()` just the Dataset and
+the Resource id:
+
+```{r coverage}
+coverage <- mtl_get("arbres", resource = coverage_id)
+coverage
+```
+
+There is one row per borough (*arrondissement*). The columns say whether
+street trees (*en rue*) and off-street trees such as those in parks
+(*hors rue*) are geolocated, where the borough's data comes from, whether
+it's included in the consolidated file (*Inclusion des données dans le
+fichier unifié*), and when it was last sent. Column names with spaces and
+accents need backticks in R:
+
+```{r coverage-included}
+coverage |>
+  select(
+    Arrondissement,
+    included = `Inclusion des données dans le fichier unifié`
+  ) |>
+  filter(included == "oui")
+```
+
+So by this table, 14 of the 19 boroughs (*oui* means yes) are in the
+consolidated inventory. But `mtl_resources()` showed that the table was
+last modified in 2020, while the inventory itself is updated every couple
+of weeks. Metadata like this is a good starting point, not the final word:
+we'll check against the data itself in a moment.
+
+## A first look
+
+The consolidated inventory has about 340,000 rows. Before pulling all of
+it, we look at a handful with `limit`:
+
+```{r first-look}
+mtl_get("arbres", resource = inventory_id, limit = 5) |>
+  glimpse()
+```
+
+Five rows are enough to learn the columns we need. `ARROND_NOM` is the
+borough name. `INV_TYPE` is the inventory type: `"R"` for street trees
+(*en rue*) and `"H"` for off-street trees (*hors rue*). `Essence_latin`,
+`Essence_fr` and `Essence_ang` are the species in Latin, French and
+English. `DHP` is the trunk diameter at breast height, in centimetres.
+`Longitude` and `Latitude` locate the tree.
+
+The columns already have proper types: numbers are numbers and
+`Date_Plantation` (planting date) is a date-time. A few columns are
+logical because they are empty in these five rows; that's an artefact of
+looking at so few.
+
+## Querying instead of downloading
+
+To count street trees per borough, we need one column (`ARROND_NOM`) for
+the street trees only. Downloading the whole CSV would mean transferring
+137 MB to use a sliver of it. Because the inventory is a **Queryable
+Resource**, we can ask the DataStore for just that column and just those
+rows, using `select` and `where`.
+
+`select` and `where` are small pieces of SQL. Three rules cover what we
+need:
+
+- Column names that contain capital letters must be wrapped in double
+  quotes, so we write `"ARROND_NOM"`, not `ARROND_NOM`. In an R string,
+  that means escaping them as `\"ARROND_NOM\"`.
+- Values are wrapped in single quotes: `'R'`.
+- Every DataStore column is stored as text, so we compare with quoted
+  values even for numbers (`"ARROND" = '5'`).
+
+```{r street-trees}
+street_trees <- mtl_get(
+  "arbres",
+  resource = inventory_id,
+  select = "\"ARROND_NOM\"",
+  where = "\"INV_TYPE\" = 'R'"
+)
+```
+
+```{r check-street-trees, include = FALSE}
+stopifnot(nrow(street_trees) > 200000)
+```
+
+```{r street-trees-print}
+street_trees
+```
+
+That's every street tree: over 220,000 rows. The DataStore sends at most
+32,000 rows per request, so montrealR fetched the result page by page and
+put the pages back together for us. Whether a Resource is downloaded or
+queried, the columns come back with the same types, so we can treat the
+result exactly like a downloaded table.
+
+The counting happens in R, with dplyr:
+
+```{r counts}
+counts <- street_trees |>
+  count(ARROND_NOM, name = "trees")
+counts
+```
+
+This split is typical: we let the Portal do the filtering, which shrinks
+what travels over the network, and do the summarising locally.
+
+```{r check-counts, include = FALSE}
+stopifnot(nrow(counts) == 13)
+```
+
+There are 13 boroughs here, not the 14 the status table listed. To find
+out which ones disagree, we compare the two lists of names. There's a
+catch: even within this one Dataset, names aren't always written the same
+way. The status table has *Villeray - Saint-Michel - Parc-Extension*, the
+inventory *Villeray-Saint-Michel - Parc-Extension*. We write a small
+function that removes the spaces around the dashes, and compare the cleaned
+names:
+
+```{r coverage-check}
+clean_name <- function(x) gsub(" - ", "-", x, fixed = TRUE)
+
+listed <- coverage$Arrondissement[
+  coverage$`Inclusion des données dans le fichier unifié` == "oui"
+]
+# Listed as included, but no trees in the data
+setdiff(clean_name(listed), clean_name(counts$ARROND_NOM))
+# In the data, but listed as not included
+setdiff(clean_name(counts$ARROND_NOM), clean_name(listed))
+```
+
+The status table is out of date. The data is our source of truth: 13 of
+the 19 boroughs are covered, and Anjou, LaSalle, Montréal-Nord, Outremont,
+Saint-Laurent and L'Île-Bizard–Sainte-Geneviève are not.
+
+## Borough boundaries
+
+To turn counts into densities we need each borough's area, which means
+its boundary. Those are in another Dataset,
+[*Limites administratives de l'agglomération de Montréal*](https://donnees.montreal.ca/dataset/limites-administratives-agglomeration)
+(administrative boundaries of the Montreal agglomeration):
+
+```{r boundary-resources}
+mtl_resources("limites-administratives-agglomeration") |>
+  select(id, title, format, size, readable, queryable)
+```
+
+The boundaries come in two coordinate systems, each as GeoJSON and
+Shapefile. We take the GeoJSON in WGS 84, the usual longitude/latitude.
+
+This Resource isn't queryable, so `mtl_get()` downloads the whole file,
+about 1.3 MB. That's the other way montrealR fetches data: queryable
+Resources can be filtered on the Portal, everything else is downloaded
+whole. Since it's GeoJSON, we get an `sf` object, a table with a geometry
+column, ready to map with no extra steps:
+
+```{r boundaries}
+boundaries <- mtl_get(
+  "limites-administratives-agglomeration",
+  resource = "e18bfd07-edc8-4ce8-8a5a-3b617662a794"
+)
+```
+
+```{r boundaries-print}
+class(boundaries)
+nrow(boundaries)
+```
+
+There are 34 areas, because the Montreal agglomeration is more than the
+City of Montreal. The City is divided into 19 boroughs
+(*arrondissements*). The other 15 areas are *villes liées*, independent
+municipalities on the island, such as Westmount and Mont-Royal, which
+manage their own trees. The `TYPE` column tells them apart, and `NOM`
+holds the name:
+
+```{r boundary-types}
+boundaries |>
+  st_drop_geometry() |>
+  count(TYPE)
+```
+
+We keep the boroughs:
+
+```{r boroughs}
+boroughs <- boundaries |>
+  filter(TYPE == "Arrondissement") |>
+  select(borough = NOM)
+```
+
+```{r check-boroughs, include = FALSE}
+stopifnot(nrow(boroughs) == 19)
+```
+
+### Measuring area
+
+Longitude and latitude are angles on the globe, not distances on a flat
+map. To measure areas in square metres, we first project the boundaries to
+a coordinate reference system (CRS) made for the region. NAD83 / MTM
+zone 8 (EPSG:32188) is the one the City itself uses: it treats the
+Montreal area as flat with very little distortion, and its units are
+metres.
+
+```{r area}
+boroughs <- boroughs |>
+  st_transform(32188) |>
+  mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6)
+boroughs |>
+  st_drop_geometry() |>
+  as_tibble() |>
+  arrange(desc(area_km2))
+```
+
+## Joining and the choropleth
+
+Now we join the counts to the boroughs by name. Joining two Datasets by
+name is where real data tends to bite, so let's compare:
+
+```{r compare-names}
+head(counts$ARROND_NOM, 3)
+head(sort(boroughs$borough), 3)
+```
+
+The tree inventory separates the parts of a compound name with
+`" - "`, the boundaries with a plain `"-"`: *Ahuntsic - Cartierville*
+versus *Ahuntsic-Cartierville*. That's exactly what our `clean_name()`
+function produces, so we use it to make the inventory's names match:
+
+```{r clean-names}
+counts <- counts |>
+  mutate(borough = clean_name(ARROND_NOM))
+```
+
+Before trusting a join, it's worth checking which rows find no partner.
+`anti_join()` returns the boroughs in `counts` that have no match in
+`boroughs`:
+
+```{r anti-join}
+unmatched <- anti_join(counts, st_drop_geometry(boroughs), by = "borough")
+unmatched
+```
+
+```{r check-unmatched, include = FALSE}
+stopifnot(nrow(unmatched) == 0)
+```
+
+It's empty, so all 13 covered boroughs match. We keep all 19 boroughs and
+compute the density:
+
+```{r join}
+density <- boroughs |>
+  left_join(counts, by = "borough") |>
+  mutate(trees_per_km2 = trees / area_km2)
+density |>
+  st_drop_geometry() |>
+  as_tibble() |>
+  select(borough, trees, trees_per_km2) |>
+  arrange(desc(trees_per_km2))
+```
+
+The six boroughs that aren't in the consolidated inventory have no count,
+so their density is `NA`. On the map we draw them in grey, rather than
+leave them out or, worse, show them as having no trees:
+
+```{r choropleth}
+ggplot(density) +
+  geom_sf(aes(fill = trees_per_km2), colour = "white", linewidth = 0.3) +
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    na.value = "grey85"
+  ) +
+  labs(
+    title = "Street trees per km² in Montreal's boroughs",
+    subtitle = "Grey: boroughs not in the City's consolidated inventory",
+    fill = "Trees per km²",
+    caption = "Data: Ville de Montréal, CC BY 4.0"
+  ) +
+  theme_void()
+```
+
+The gaps in the middle and west of the island are the *villes liées*,
+which aren't part of the City.
+
+Le Plateau-Mont-Royal comes out on top, with about 1,700 street trees per
+km², just ahead of its neighbour Rosemont-La Petite-Patrie: both are dense
+boroughs, laid out in a tight grid of residential streets. The large
+boroughs at the east and west ends of the island have many trees in
+total but far more land to spread them over.
+
+## Zooming in: the Plateau by genus
+
+Let's look at Le Plateau-Mont-Royal tree by tree. This time we need two
+conditions, the borough and street trees only, joined with `AND`. We
+select the species and the coordinates, and ask for an `sf` object with
+`as_sf = TRUE`: montrealR finds the `Longitude` and `Latitude` columns and
+turns them into points. The inventory has no GeoJSON version, and we
+don't need one: three columns of a CSV are enough to map points.
+
+```{r plateau}
+plateau <- mtl_get(
+  "arbres",
+  resource = inventory_id,
+  select = "\"Essence_latin\", \"Longitude\", \"Latitude\"",
+  where = paste(
+    "\"ARROND_NOM\" = 'Le Plateau-Mont-Royal'",
+    "AND \"INV_TYPE\" = 'R'"
+  ),
+  as_sf = TRUE
+)
+plateau
+```
+
+```{r check-plateau, include = FALSE}
+stopifnot(nrow(plateau) > 10000)
+```
+
+There are hundreds of species, too many colours for one map. A species'
+Latin name starts with its genus (*Acer platanoides*, the Norway maple, is
+an *Acer*, a maple), so we take the first word, keep the 8 most common
+genera, and group the rest as "Other":
+
+```{r genus}
+plateau <- plateau |>
+  mutate(genus = sub(" .*", "", Essence_latin))
+top_genera <- plateau |>
+  st_drop_geometry() |>
+  count(genus, sort = TRUE) |>
+  slice_head(n = 8) |>
+  pull(genus)
+plateau <- plateau |>
+  mutate(
+    genus = if_else(genus %in% top_genera, genus, "Other"),
+    genus = factor(genus, levels = c(top_genera, "Other"))
+  )
+count(st_drop_geometry(plateau), genus)
+```
+
+Maples (*Acer*) dominate, followed by elms (*Ulmus*), honey locusts
+(*Gleditsia*) and ashes (*Fraxinus*). We draw the borough's outline under
+the trees:
+
+```{r plateau-map, fig.height = 7}
+plateau_outline <- filter(boroughs, borough == "Le Plateau-Mont-Royal")
+
+ggplot() +
+  geom_sf(data = plateau_outline, fill = "grey97", colour = "grey60") +
+  geom_sf(data = plateau, aes(colour = genus), size = 0.3) +
+  scale_colour_brewer(palette = "Set1") +
+  guides(colour = guide_legend(override.aes = list(size = 3))) +
+  labs(
+    title = "Street trees of Le Plateau-Mont-Royal by genus",
+    colour = "Genus",
+    caption = "Data: Ville de Montréal, CC BY 4.0"
+  ) +
+  theme_void()
+```
+
+The Plateau's street grid appears as lines of trees. The empty blocks are
+mostly parks, whose trees are off-street trees and so aren't in our
+query.
+
+## Caching
+
+The first time this article runs, montrealR pages through more than
+220,000 rows. Every result is then cached on disk, so running the same
+call again is instant and needs no network:
+
+```{r cache}
+system.time(
+  mtl_get(
+    "arbres",
+    resource = inventory_id,
+    select = "\"ARROND_NOM\"",
+    where = "\"INV_TYPE\" = 'R'"
+  )
+)
+```
+
+The cache knows when a Resource was last modified on the Portal, so when
+the City updates the inventory, the next call fetches the new version
+automatically. To force a fresh copy anyway, we add `refresh = TRUE`; to
+empty the cache, we call `mtl_clear_cache()`:
+
+```{r cache-refresh, eval = FALSE}
+mtl_get("arbres", resource = coverage_id, refresh = TRUE)
+mtl_clear_cache()
+```
+
+## Going further
+
+A few directions from here:
+
+- **The missing boroughs.** Montréal-Nord and Outremont publish their trees
+  as separate Resources of the same Dataset (see `mtl_resources("arbres")`).
+  Their columns differ from the consolidated inventory, so combining them
+  takes some cleaning.
+- **Off-street trees.** Changing the condition to `"INV_TYPE" = 'H'` gives
+  trees in parks and other public spaces. Mapped against the boroughs, they
+  tell a different story.
+- **Interactive maps.** The `plateau` object is an ordinary `sf` object, so
+  `mapview::mapview(plateau, zcol = "genus")` gives a map we can zoom and
+  click.
+
+### Licence
+
+Most Datasets on the Portal, including the two used here, are published
+under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+licence (CC BY 4.0). We can reuse them freely, as long as we credit the
+source, for instance "Data: Ville de Montréal", as in the captions of our
+maps. Each Dataset's licence is shown on its Portal page.

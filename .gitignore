@@ -5,3 +5,5 @@
 .DS_Store
 *.Rcheck/
 montrealR_*.tar.gz
+vignettes/articles/*.html
+vignettes/articles/*_files/
